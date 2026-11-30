@@ -1,6 +1,6 @@
 import { MailIcon, GithubIcon } from "./icons";
 
-const CONTACT_EMAIL = "hello@example.com"; // placeholder — swap for the real address you want shown publicly
+const CONTACT_EMAIL = "sanand03072005@gmail.com";
 
 export default function Footer() {
   return (
