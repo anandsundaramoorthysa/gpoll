@@ -102,6 +102,13 @@ button {
   margin-bottom: var(--space-4);
 }
 
+/* Suppress the browser's built-in password reveal/clear icons (Edge/Chromium
+   add their own) since we render a custom show/hide toggle instead. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
 .field label {
   display: block;
   font-size: 0.85rem;
