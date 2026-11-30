@@ -63,10 +63,8 @@ Open the frontend's dev URL (shown by Vite, typically `http://localhost:5173`). 
 
 - **MongoDB**: Atlas (free M0 cluster).
 - **Redis**: Upstash (free tier, real Redis protocol — required for `SADD`/`HINCRBY`/Pub-Sub).
-- **Backend**: Render (Go web service).
+- **Backend**: Render (Go web service, deployed via the `Dockerfile` in `backend/`). Exact dashboard steps and env vars: see [`backend/RENDER.md`](backend/RENDER.md).
 - **Frontend**: Vercel.
-
-Backend env vars (set in Render, never committed): `MONGO_URI`, `MONGO_DB_NAME`, `REDIS_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN` (the deployed frontend URL), `PORT`, `APP_ENV=production` (switches the voter cookie to `Secure`, which only works over HTTPS).
 
 Frontend env var (set in Vercel): `VITE_API_URL` (the deployed backend URL).
 
