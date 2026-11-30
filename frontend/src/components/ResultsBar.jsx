@@ -1,3 +1,5 @@
+import { CheckCircleIcon } from "./icons";
+
 export default function ResultsBar({ label, count, total, highlighted, onVote, disabled }) {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
   const clickable = Boolean(onVote);
@@ -6,7 +8,11 @@ export default function ResultsBar({ label, count, total, highlighted, onVote, d
     <>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontSize: "0.9rem" }}>
         <span style={{ fontWeight: highlighted ? 700 : 500 }}>
-          {label} {highlighted && <span className="badge" style={{ marginLeft: 6 }}>Your vote</span>}
+          {label} {highlighted && (
+            <span className="badge" style={{ marginLeft: 6, display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <CheckCircleIcon width={13} height={13} /> Your vote
+            </span>
+          )}
         </span>
         <span className="muted">{pct}% · {count} vote{count === 1 ? "" : "s"}</span>
       </div>

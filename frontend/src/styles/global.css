@@ -128,6 +128,36 @@ button {
   outline-offset: 1px;
 }
 
+.field-icon {
+  position: relative;
+}
+
+.field-icon > svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.field-icon input {
+  padding-left: 38px;
+}
+
+.field-icon .toggle-visibility {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  display: flex;
+}
+
 .error-text {
   color: var(--color-danger);
   font-size: 0.85rem;

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useLiveResults } from "../hooks/useLiveResults";
 import ResultsBar from "../components/ResultsBar";
+import { LinkIcon } from "../components/icons";
 
 export default function PollVote() {
   const { id } = useParams();
@@ -105,8 +106,8 @@ export default function PollVote() {
 
           {error && <p className="error-text">{error}</p>}
 
-          <button className="btn btn-ghost" onClick={copyLink}>
-            {copied ? "Link copied!" : "Share this poll"}
+          <button className="btn btn-ghost" onClick={copyLink} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <LinkIcon width={16} height={16} /> {copied ? "Link copied!" : "Share this poll"}
           </button>
         </div>
       </div>

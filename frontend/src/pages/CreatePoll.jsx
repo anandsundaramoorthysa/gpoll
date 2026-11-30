@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
+import { PlusIcon, TrashIcon } from "../components/icons";
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 10;
@@ -82,14 +83,19 @@ export default function CreatePoll() {
                   />
                   {options.length > MIN_OPTIONS && (
                     <button type="button" className="btn btn-ghost" onClick={() => removeOption(i)} aria-label="Remove option">
-                      ✕
+                      <TrashIcon width={16} height={16} />
                     </button>
                   )}
                 </div>
               ))}
               {options.length < MAX_OPTIONS && (
-                <button type="button" className="btn btn-ghost" onClick={addOption}>
-                  + Add option
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={addOption}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <PlusIcon width={16} height={16} /> Add option
                 </button>
               )}
             </div>
