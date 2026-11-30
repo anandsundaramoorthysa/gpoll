@@ -11,10 +11,11 @@ import (
 )
 
 // Connect dials MongoDB and returns the database handle.
+// It uses the caller's context deadline as-is (no inner timeout here) so the
+// caller's chosen timeout (e.g. main.go's cold-start allowance) actually applies;
+// an earlier version re-wrapped this with its own fixed 10s timeout, silently
+// capping any longer timeout the caller set.
 func Connect(ctx context.Context, uri, dbName string) (*mongo.Client, *mongo.Database, error) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-
 	client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
 	if err != nil {
 		return nil, nil, err

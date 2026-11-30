@@ -25,22 +25,32 @@ func main() {
 	cfg := config.Load()
 	polls.SetSecureCookies(cfg.Env == "production")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	// Safe startup diagnostic: which optional config came from the environment
+	// vs. fell back to its default. Never logs actual values (secrets included).
+	log.Printf(
+		"config: MONGO_URI from env=%t REDIS_URL from env=%t JWT_SECRET from env=%t FRONTEND_ORIGIN from env=%t",
+		os.Getenv("MONGO_URI") != "",
+		os.Getenv("REDIS_URL") != "",
+		os.Getenv("JWT_SECRET") != "",
+		os.Getenv("FRONTEND_ORIGIN") != "",
+	)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	mongoClient, database, err := db.Connect(ctx, cfg.MongoURI, cfg.MongoDBName)
 	cancel()
 	if err != nil {
-		log.Fatalf("mongo connect: %v", err)
+		log.Fatalf("FATAL: mongo connect failed, exiting: %v", err)
 	}
 
 	if err := db.EnsureIndexes(context.Background(), database); err != nil {
-		log.Fatalf("mongo indexes: %v", err)
+		log.Fatalf("FATAL: mongo index setup failed, exiting: %v", err)
 	}
 
-	rdbCtx, rdbCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	rdbCtx, rdbCancel := context.WithTimeout(context.Background(), 15*time.Second)
 	rdb, err := rdbpkg.Connect(rdbCtx, cfg.RedisURL)
 	rdbCancel()
 	if err != nil {
-		log.Fatalf("redis connect: %v", err)
+		log.Fatalf("FATAL: redis connect failed, exiting: %v", err)
 	}
 
 	usersCol := database.Collection("users")
