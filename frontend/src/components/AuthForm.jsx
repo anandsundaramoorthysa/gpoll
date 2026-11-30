@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { MailIcon, LockIcon, EyeIcon, EyeOffIcon } from "./icons";
 
@@ -7,6 +7,7 @@ export default function AuthForm({ mode }) {
   const isSignup = mode === "signup";
   const { signup, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -24,7 +25,7 @@ export default function AuthForm({ mode }) {
     try {
       if (isSignup) await signup(email, password);
       else await login(email, password);
-      navigate("/dashboard");
+      navigate(location.state?.from || "/dashboard");
     } catch (err) {
       setError(err.message);
     } finally {

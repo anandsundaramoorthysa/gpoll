@@ -77,11 +77,12 @@ func (h *Handler) Create(c *gin.Context) {
 	c.JSON(201, poll)
 }
 
-// Get handles GET /api/polls/:id (public). Ensures the voter_id cookie is
-// set and reports whether this voter has already voted.
+// Get handles GET /api/polls/:id (public, OptionalAuth). Anyone can view a
+// poll and its live results, but "have you voted" can only be answered when
+// the caller is logged in — voting itself requires an account.
 func (h *Handler) Get(c *gin.Context) {
 	id := c.Param("id")
-	voterID := EnsureVoterID(c)
+	userID := c.GetString("user_id")
 
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
 	defer cancel()
@@ -94,13 +95,15 @@ func (h *Handler) Get(c *gin.Context) {
 
 	resp := gin.H{"poll": poll, "has_voted": false}
 
-	var vote struct {
-		OptionID string `bson:"option_id"`
-	}
-	err := h.Votes.FindOne(ctx, bson.M{"poll_id": id, "voter_id": voterID}).Decode(&vote)
-	if err == nil {
-		resp["has_voted"] = true
-		resp["your_option_id"] = vote.OptionID
+	if userID != "" {
+		var vote struct {
+			OptionID string `bson:"option_id"`
+		}
+		err := h.Votes.FindOne(ctx, bson.M{"poll_id": id, "voter_id": userID}).Decode(&vote)
+		if err == nil {
+			resp["has_voted"] = true
+			resp["your_option_id"] = vote.OptionID
+		}
 	}
 
 	c.JSON(200, resp)

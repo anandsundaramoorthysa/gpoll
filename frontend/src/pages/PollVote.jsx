@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { api } from "../api/client";
+import { useAuth } from "../hooks/useAuth";
 import { useLiveResults } from "../hooks/useLiveResults";
 import ResultsBar from "../components/ResultsBar";
 import { LinkIcon } from "../components/icons";
 
 export default function PollVote() {
   const { id } = useParams();
+  const { isAuthed } = useAuth();
   const [poll, setPoll] = useState(null);
   const [votedOption, setVotedOption] = useState(null);
   const [error, setError] = useState("");
@@ -33,6 +35,7 @@ export default function PollVote() {
   const { counts, connected } = useLiveResults(id, initialCounts);
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const hasVoted = Boolean(votedOption);
+  const canVote = isAuthed && !hasVoted && !poll?.is_closed;
 
   async function handleVote(optionId) {
     setError("");
@@ -92,12 +95,18 @@ export default function PollVote() {
                 count={counts[opt.id] || 0}
                 total={total}
                 highlighted={votedOption === opt.id}
-                onVote={!hasVoted && !poll.is_closed ? () => handleVote(opt.id) : undefined}
+                onVote={canVote ? () => handleVote(opt.id) : undefined}
                 disabled={voting}
               />
             ))}
-            {!hasVoted && !poll.is_closed && (
+            {canVote && (
               <p className="muted" style={{ fontSize: "0.85rem" }}>Tap an option to vote — results update live for everyone watching.</p>
+            )}
+            {!isAuthed && !hasVoted && !poll.is_closed && (
+              <p className="muted" style={{ fontSize: "0.85rem" }}>
+                <Link to="/login" state={{ from: `/poll/${id}` }}>Log in</Link> or{" "}
+                <Link to="/signup" state={{ from: `/poll/${id}` }}>sign up</Link> to vote on this poll.
+              </p>
             )}
             {poll.is_closed && !hasVoted && (
               <p className="muted" style={{ fontSize: "0.85rem" }}>This poll is closed — showing final results.</p>

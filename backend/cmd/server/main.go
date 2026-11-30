@@ -23,7 +23,6 @@ import (
 
 func main() {
 	cfg := config.Load()
-	polls.SetSecureCookies(cfg.Env == "production")
 
 	// Safe startup diagnostic: which optional config came from the environment
 	// vs. fell back to its default. Never logs actual values (secrets included).
@@ -73,8 +72,13 @@ func main() {
 
 	pollsGroup := api.Group("/polls")
 	pollsGroup.POST("", middleware.RequireAuth(cfg.JWTSecret), pollsHandler.Create)
-	pollsGroup.GET("/:id", pollsHandler.Get)
-	pollsGroup.POST("/:id/vote", middleware.RateLimit(rdb, "vote", 30, time.Minute), votes.Cast(votesService))
+	pollsGroup.GET("/:id", middleware.OptionalAuth(cfg.JWTSecret), pollsHandler.Get)
+	pollsGroup.POST(
+		"/:id/vote",
+		middleware.RequireAuth(cfg.JWTSecret),
+		middleware.RateLimit(rdb, "vote", 30, time.Minute),
+		votes.Cast(votesService),
+	)
 	pollsGroup.GET("/:id/results", votes.Results(votesService))
 	pollsGroup.PATCH("/:id/close", middleware.RequireAuth(cfg.JWTSecret), pollsHandler.Close)
 	pollsGroup.DELETE("/:id", middleware.RequireAuth(cfg.JWTSecret), pollsHandler.Delete)

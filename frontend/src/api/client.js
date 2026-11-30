@@ -57,9 +57,9 @@ export const api = {
   login: (email, password) => request("/api/auth/login", { method: "POST", body: { email, password } }),
   createPoll: (question, options) =>
     request("/api/polls", { method: "POST", auth: true, body: { question, options } }),
-  getPoll: (id) => request(`/api/polls/${id}`),
+  getPoll: (id) => request(`/api/polls/${id}`, { auth: true }), // auth optional server-side; sent when logged in so "have you voted" is accurate
   getResults: (id) => request(`/api/polls/${id}/results`),
-  vote: (id, optionId) => request(`/api/polls/${id}/vote`, { method: "POST", body: { option_id: optionId } }),
+  vote: (id, optionId) => request(`/api/polls/${id}/vote`, { method: "POST", auth: true, body: { option_id: optionId } }),
   myPolls: () => request("/api/me/polls", { auth: true }),
   closePoll: (id) => request(`/api/polls/${id}/close`, { method: "PATCH", auth: true }),
   deletePoll: (id) => request(`/api/polls/${id}`, { method: "DELETE", auth: true }),

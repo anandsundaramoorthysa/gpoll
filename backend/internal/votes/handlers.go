@@ -7,18 +7,19 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"guvi-vote-polling/backend/internal/middleware"
-	"guvi-vote-polling/backend/internal/polls"
 )
 
 type VoteRequest struct {
 	OptionID string `json:"option_id" binding:"required"`
 }
 
-// Cast handles POST /api/polls/:id/vote (public, needs voter_id cookie).
+// Cast handles POST /api/polls/:id/vote (RequireAuth) — voting requires an
+// account; the voter identity is the account's user ID, not an anonymous
+// cookie, so one-vote-per-poll is tied to a real login.
 func Cast(svc *Service) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		pollID := c.Param("id")
-		voterID := polls.EnsureVoterID(c)
+		voterID := c.GetString("user_id")
 
 		var req VoteRequest
 		if err := c.ShouldBindJSON(&req); err != nil {
