@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { TrashIcon } from "../components/icons";
 
 function EmptyPollsIcon() {
   return (
@@ -16,6 +17,7 @@ function EmptyPollsIcon() {
 export default function Dashboard() {
   const [polls, setPolls] = useState(null);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     api
@@ -23,6 +25,24 @@ export default function Dashboard() {
       .then(setPolls)
       .catch((err) => setError(err.message));
   }, []);
+
+  async function handleDelete(e, poll) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm(`Delete "${poll.question}"? This permanently removes the poll and all its votes.`)) {
+      return;
+    }
+    setError("");
+    setDeletingId(poll.id);
+    try {
+      await api.deletePoll(poll.id);
+      setPolls((prev) => prev.filter((p) => p.id !== poll.id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   return (
     <div className="page">
@@ -54,9 +74,20 @@ export default function Dashboard() {
                 <h3 style={{ margin: "0 0 4px" }}>{poll.question}</h3>
                 <span className="muted" style={{ fontSize: "0.85rem" }}>{poll.options.length} options</span>
               </div>
-              <span className={`badge ${poll.is_closed ? "badge-closed" : ""}`}>
-                {poll.is_closed ? "Closed" : "Live"}
-              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span className={`badge ${poll.is_closed ? "badge-closed" : ""}`}>
+                  {poll.is_closed ? "Closed" : "Live"}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  aria-label="Delete poll"
+                  disabled={deletingId === poll.id}
+                  onClick={(e) => handleDelete(e, poll)}
+                >
+                  <TrashIcon width={16} height={16} />
+                </button>
+              </div>
             </Link>
           ))}
         </div>

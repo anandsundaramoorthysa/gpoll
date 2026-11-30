@@ -58,7 +58,7 @@ func main() {
 	votesCol := database.Collection("votes")
 
 	authHandler := auth.NewHandler(usersCol, cfg.JWTSecret)
-	pollsHandler := polls.NewHandler(pollsCol, votesCol)
+	pollsHandler := polls.NewHandler(pollsCol, votesCol, rdb)
 	votesService := votes.NewService(pollsCol, votesCol, rdb)
 	hub := realtime.NewHub(rdb)
 
@@ -77,6 +77,7 @@ func main() {
 	pollsGroup.POST("/:id/vote", middleware.RateLimit(rdb, "vote", 30, time.Minute), votes.Cast(votesService))
 	pollsGroup.GET("/:id/results", votes.Results(votesService))
 	pollsGroup.PATCH("/:id/close", middleware.RequireAuth(cfg.JWTSecret), pollsHandler.Close)
+	pollsGroup.DELETE("/:id", middleware.RequireAuth(cfg.JWTSecret), pollsHandler.Delete)
 
 	api.GET("/me/polls", middleware.RequireAuth(cfg.JWTSecret), pollsHandler.ListMine)
 

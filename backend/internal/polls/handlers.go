@@ -2,12 +2,14 @@ package polls
 
 import (
 	"context"
+	"fmt"
 	"html"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/redis/go-redis/v9"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 
@@ -17,10 +19,11 @@ import (
 type Handler struct {
 	Polls *mongo.Collection
 	Votes *mongo.Collection
+	RDB   *redis.Client
 }
 
-func NewHandler(polls, votes *mongo.Collection) *Handler {
-	return &Handler{Polls: polls, Votes: votes}
+func NewHandler(polls, votes *mongo.Collection, rdb *redis.Client) *Handler {
+	return &Handler{Polls: polls, Votes: votes, RDB: rdb}
 }
 
 // Create handles POST /api/polls (RequireAuth).
@@ -147,4 +150,39 @@ func (h *Handler) Close(c *gin.Context) {
 		return
 	}
 	c.JSON(200, gin.H{"closed": true})
+}
+
+// Delete handles DELETE /api/polls/:id (RequireAuth, must be the creator).
+// Removes the poll, its votes, and its Redis state so nothing is left behind.
+func (h *Handler) Delete(c *gin.Context) {
+	id := c.Param("id")
+	userID := c.GetString("user_id")
+
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	var poll Poll
+	if err := h.Polls.FindOne(ctx, bson.M{"_id": id}).Decode(&poll); err != nil {
+		middleware.Fail(c, 404, "poll not found", err)
+		return
+	}
+	if poll.CreatorID != userID {
+		middleware.Fail(c, 403, "only the poll creator can delete it", nil)
+		return
+	}
+
+	if _, err := h.Polls.DeleteOne(ctx, bson.M{"_id": id}); err != nil {
+		middleware.Fail(c, 500, "could not delete poll", err)
+		return
+	}
+	if _, err := h.Votes.DeleteMany(ctx, bson.M{"poll_id": id}); err != nil {
+		middleware.Fail(c, 500, "could not delete poll votes", err)
+		return
+	}
+	// Best-effort: Redis state is a cache of the vote data we already removed
+	// above, so a failure here would just leave stale keys behind, not corrupt
+	// anything — not worth failing the whole delete over.
+	h.RDB.Del(ctx, fmt.Sprintf("poll:%s:voters", id), fmt.Sprintf("poll:%s:counts", id))
+
+	c.JSON(200, gin.H{"deleted": true})
 }

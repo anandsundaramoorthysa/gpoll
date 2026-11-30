@@ -62,6 +62,7 @@ export const api = {
   vote: (id, optionId) => request(`/api/polls/${id}/vote`, { method: "POST", body: { option_id: optionId } }),
   myPolls: () => request("/api/me/polls", { auth: true }),
   closePoll: (id) => request(`/api/polls/${id}/close`, { method: "PATCH", auth: true }),
+  deletePoll: (id) => request(`/api/polls/${id}`, { method: "DELETE", auth: true }),
 };
 
 export function wsUrl(pollId) {
