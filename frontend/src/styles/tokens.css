@@ -1,25 +1,25 @@
 :root {
-  --color-bg: #faf9fd;
+  --color-bg: #f7faf8;
   --color-surface: #ffffff;
-  --color-border: #e6e1f5;
-  --color-text: #1c1527;
-  --color-text-muted: #6b6478;
-  --color-primary: #5b2a9e;
-  --color-primary-hover: #4a2182;
-  --color-primary-soft: #efe7fb;
-  --color-accent: #ff8a3d;
+  --color-border: #e1e8e3;
+  --color-text: #0a0f14;
+  --color-text-muted: #5c6a62;
+  --color-primary: #0b8a43;
+  --color-primary-hover: #086f36;
+  --color-primary-soft: #e4f5ea;
+  --color-accent: #f2a33c;
   --color-danger: #d1403d;
-  --color-success: #1f9d55;
+  --color-success: #0b8a43;
 
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
 
-  --shadow-sm: 0 1px 2px rgba(28, 21, 39, 0.06);
-  --shadow-md: 0 8px 24px rgba(28, 21, 39, 0.08);
-  --shadow-lg: 0 16px 40px rgba(28, 21, 39, 0.14);
+  --shadow-sm: 0 1px 2px rgba(10, 15, 20, 0.06);
+  --shadow-md: 0 8px 24px rgba(10, 15, 20, 0.08);
+  --shadow-lg: 0 16px 40px rgba(10, 15, 20, 0.14);
 
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -33,16 +33,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #15101f;
-    --color-surface: #1e1829;
-    --color-border: #342a47;
-    --color-text: #f1edf8;
-    --color-text-muted: #a99fbd;
-    --color-primary: #a47bea;
-    --color-primary-hover: #b793ee;
-    --color-primary-soft: #2a2140;
-    --color-accent: #ffa05c;
+    --color-bg: #0e1511;
+    --color-surface: #16201a;
+    --color-border: #28352c;
+    --color-text: #eef5f0;
+    --color-text-muted: #93a69b;
+    --color-primary: #35c97a;
+    --color-primary-hover: #4ad98c;
+    --color-primary-soft: #1a3324;
+    --color-accent: #ffb75c;
     --color-danger: #ef6b68;
-    --color-success: #4fd17e;
+    --color-success: #35c97a;
   }
 }

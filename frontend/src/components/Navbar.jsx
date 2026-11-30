@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import LogoMark from "./LogoMark";
 
 export default function Navbar() {
   const { isAuthed, logout } = useAuth();
@@ -8,8 +9,11 @@ export default function Navbar() {
   return (
     <header style={{ borderBottom: "1px solid var(--color-border)", background: "var(--color-surface)" }}>
       <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
-        <Link to="/" style={{ fontWeight: 800, fontSize: "1.2rem", color: "var(--color-text)" }}>
-          Poll<span style={{ color: "var(--color-primary)" }}>Wave</span>
+        <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.2rem", color: "var(--color-text)" }}>
+          <LogoMark size={30} />
+          <span>
+            <span style={{ color: "var(--color-primary)" }}>G</span>Poll
+          </span>
         </Link>
         <nav style={{ display: "flex", gap: 12, alignItems: "center" }}>
           {isAuthed ? (

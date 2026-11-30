@@ -83,38 +83,25 @@ export default function PollVote() {
             </span>
           </div>
 
-          {!hasVoted && !poll.is_closed && (
-            <div style={{ display: "grid", gap: 10, margin: "20px 0" }}>
-              {poll.options.map((opt) => (
-                <button
-                  key={opt.id}
-                  className="btn btn-ghost btn-block"
-                  style={{ justifyContent: "flex-start", textAlign: "left" }}
-                  disabled={voting}
-                  onClick={() => handleVote(opt.id)}
-                >
-                  {opt.text}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {(hasVoted || poll.is_closed) && (
-            <div style={{ margin: "20px 0" }}>
-              {poll.options.map((opt) => (
-                <ResultsBar
-                  key={opt.id}
-                  label={opt.text}
-                  count={counts[opt.id] || 0}
-                  total={total}
-                  highlighted={votedOption === opt.id}
-                />
-              ))}
-              {poll.is_closed && !hasVoted && (
-                <p className="muted" style={{ fontSize: "0.85rem" }}>This poll is closed — showing final results.</p>
-              )}
-            </div>
-          )}
+          <div style={{ margin: "20px 0" }}>
+            {poll.options.map((opt) => (
+              <ResultsBar
+                key={opt.id}
+                label={opt.text}
+                count={counts[opt.id] || 0}
+                total={total}
+                highlighted={votedOption === opt.id}
+                onVote={!hasVoted && !poll.is_closed ? () => handleVote(opt.id) : undefined}
+                disabled={voting}
+              />
+            ))}
+            {!hasVoted && !poll.is_closed && (
+              <p className="muted" style={{ fontSize: "0.85rem" }}>Tap an option to vote — results update live for everyone watching.</p>
+            )}
+            {poll.is_closed && !hasVoted && (
+              <p className="muted" style={{ fontSize: "0.85rem" }}>This poll is closed — showing final results.</p>
+            )}
+          </div>
 
           {error && <p className="error-text">{error}</p>}
 

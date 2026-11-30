@@ -1,4 +1,4 @@
-# PollWave — Live Polling
+# GPoll — Live Polling
 
 Create a poll, share one link, watch the results update for everyone watching as votes come in — no refresh.
 

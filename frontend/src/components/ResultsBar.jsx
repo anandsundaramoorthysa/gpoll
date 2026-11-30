@@ -1,8 +1,9 @@
-export default function ResultsBar({ label, count, total, highlighted }) {
+export default function ResultsBar({ label, count, total, highlighted, onVote, disabled }) {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+  const clickable = Boolean(onVote);
 
-  return (
-    <div style={{ marginBottom: 14 }}>
+  const content = (
+    <>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontSize: "0.9rem" }}>
         <span style={{ fontWeight: highlighted ? 700 : 500 }}>
           {label} {highlighted && <span className="badge" style={{ marginLeft: 6 }}>Your vote</span>}
@@ -22,6 +23,31 @@ export default function ResultsBar({ label, count, total, highlighted }) {
           }}
         />
       </div>
-    </div>
+    </>
   );
+
+  if (clickable) {
+    return (
+      <button
+        onClick={onVote}
+        disabled={disabled}
+        className="btn-ghost"
+        style={{
+          display: "block",
+          width: "100%",
+          textAlign: "left",
+          background: "transparent",
+          border: "1px solid var(--color-border)",
+          borderRadius: "var(--radius-sm)",
+          padding: "10px 12px",
+          marginBottom: 14,
+          cursor: disabled ? "not-allowed" : "pointer",
+        }}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return <div style={{ marginBottom: 14 }}>{content}</div>;
 }
